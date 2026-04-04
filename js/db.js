@@ -1,0 +1,133 @@
+// js/db.js - Firebase Firestore veri yönetimi
+
+let db = null;
+let unsubPlayers = null;
+let unsubMatches = null;
+
+// ─── Başlatma ────────────────────────────────────────────────
+function initDB() {
+    try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+
+        // Offline cache (tek sekme destekli)
+        db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+            if (err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
+                console.error('Persistence error:', err);
+            }
+        });
+
+        updateConnectionStatus(true);
+        return true;
+    } catch (e) {
+        console.error('Firebase init error:', e);
+        updateConnectionStatus(false);
+        return false;
+    }
+}
+
+// ─── Realtime Abonelikler ─────────────────────────────────────
+function subscribeToPlayers(callback) {
+    if (unsubPlayers) unsubPlayers();
+    unsubPlayers = db.collection('players')
+        .orderBy('name')
+        .onSnapshot(snap => {
+            const players = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            callback(players);
+        }, err => {
+            console.error('Players snapshot error:', err);
+            showToast('Oyuncu verisi alınamadı', 'error');
+        });
+}
+
+function subscribeToMatches(callback) {
+    if (unsubMatches) unsubMatches();
+    unsubMatches = db.collection('matches')
+        .orderBy('date', 'desc')
+        .onSnapshot(snap => {
+            const matches = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            callback(matches);
+        }, err => {
+            console.error('Matches snapshot error:', err);
+            showToast('Maç verisi alınamadı', 'error');
+        });
+}
+
+// ─── Oyuncu CRUD ──────────────────────────────────────────────
+async function addPlayer(name, color) {
+    return db.collection('players').add({
+        name,
+        color: color || getColorForName(name),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+}
+
+async function deletePlayer(id) {
+    return db.collection('players').doc(id).delete();
+}
+
+// ─── Maç CRUD ────────────────────────────────────────────────
+async function addMatch(data) {
+    return db.collection('matches').add({
+        ...data,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+}
+
+async function deleteMatch(id) {
+    return db.collection('matches').doc(id).delete();
+}
+
+async function updateMatch(id, data) {
+    return db.collection('matches').doc(id).update(data);
+}
+
+async function updatePlayer(id, data) {
+    return db.collection('players').doc(id).update(data);
+}
+
+// ─── Seed (İlk Kurulum) ───────────────────────────────────────
+async function seedInitialPlayers() {
+    const snap = await db.collection('players').limit(1).get();
+    if (!snap.empty) return; // Zaten veri var
+
+    const players = [
+        { name: 'Eren',    color: '#4e9af1' },
+        { name: 'Galip',   color: '#f0b429' },
+        { name: 'Said',    color: '#ef4444' },
+        { name: 'Emirhan', color: '#10b981' },
+        { name: 'Mustafa', color: '#8b5cf6' }
+    ];
+
+    const batch = db.batch();
+    players.forEach(p => {
+        const ref = db.collection('players').doc();
+        batch.set(ref, { ...p, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    });
+    await batch.commit();
+    console.log('İlk oyuncular eklendi.');
+}
+
+// ─── Yardımcı ─────────────────────────────────────────────────
+function updateConnectionStatus(ok) {
+    const dot  = document.getElementById('connectionIndicator')?.querySelector('.conn-dot');
+    const text = document.getElementById('connectionIndicator')?.querySelector('.conn-text');
+    if (!dot || !text) return;
+
+    if (ok) {
+        dot.classList.add('connected');
+        dot.classList.remove('error');
+        text.textContent = 'Bağlı';
+    } else {
+        dot.classList.remove('connected');
+        dot.classList.add('error');
+        text.textContent = 'Bağlantı yok';
+    }
+}
+
+function getColorForName(name) {
+    const palette = ['#4e9af1','#f0b429','#ef4444','#10b981','#8b5cf6','#e67e22','#1abc9c'];
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+    return palette[Math.abs(h) % palette.length];
+}

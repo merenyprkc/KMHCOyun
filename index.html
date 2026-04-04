@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMHC Okey - İstatistik Takibi</title>
+    <meta name="description"
+        content="KMHC arkadaş grubunun okey maç istatistiklerini takip eden platform. Kazanma oranları, maç geçmişi ve takım istatistikleri.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-tiles">
+                <span class="tile t-red">🀄</span>
+            </div>
+            <div class="logo-text">
+                <span class="logo-kmhc">KMHC</span>
+                <span class="logo-okey">OKEY</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <i class="fas fa-chart-line nav-icon"></i>
+                <span>Dashboard</span>
+                <div class="nav-glow"></div>
+            </a>
+            <a href="#" class="nav-item" data-page="players" id="nav-players">
+                <i class="fas fa-users nav-icon"></i>
+                <span>Oyuncular</span>
+                <div class="nav-glow"></div>
+            </a>
+            <a href="#" class="nav-item" data-page="history" id="nav-history">
+                <i class="fas fa-scroll nav-icon"></i>
+                <span>Maç Geçmişi</span>
+                <div class="nav-glow"></div>
+            </a>
+            <a href="#" class="nav-item" data-page="teams" id="nav-teams">
+                <i class="fas fa-handshake nav-icon"></i>
+                <span>Ortaklıklar</span>
+                <div class="nav-glow"></div>
+            </a>
+            <a href="#" class="nav-item" data-page="rules" id="nav-rules">
+                <i class="fas fa-book-open nav-icon"></i>
+                <span>Kurallar</span>
+                <div class="nav-glow"></div>
+            </a>
+            <a href="#" class="nav-item nav-item-admin" data-page="admin" id="nav-admin">
+                <i class="fas fa-shield-alt nav-icon"></i>
+                <span>Admin</span>
+                <div class="nav-glow"></div>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection-indicator" id="connectionIndicator">
+                <span class="conn-dot"></span>
+                <span class="conn-text">Bağlanıyor...</span>
+            </div>
+            <span class="version-text">KMHC Okey v1.0</span>
+        </div>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Mobile Topbar -->
+    <header class="topbar" id="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Menü">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="topbar-brand">
+            <span class="topbar-kmhc">KMHC</span>
+            <span class="topbar-okey">OKEY</span>
+        </div>
+        <div class="topbar-spacer"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <div id="pageContent">
+            <div class="loading-screen">
+                <div class="loading-tiles">
+                    <div class="loading-tile lt-1"></div>
+                    <div class="loading-tile lt-2"></div>
+                    <div class="loading-tile lt-3"></div>
+                    <div class="loading-tile lt-4"></div>
+                </div>
+                <p class="loading-text">KMHC Okey yükleniyor...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Player Detail Modal -->
+    <div class="modal-overlay" id="playerModal" onclick="closePlayerModal(event)">
+        <div class="modal modal-lg" id="playerModalContent">
+            <!-- Rendered dynamically -->
+        </div>
+    </div>
+
+    <!-- Match Detail Modal -->
+    <div class="modal-overlay" id="matchDetailModal" onclick="closeMatchDetailModal(event)">
+        <div class="modal modal-lg" id="matchDetailContent">
+            <!-- Dynamically rendered -->
+        </div>
+    </div>
+
+    <!-- Edit Match Modal -->
+    <div class="modal-overlay" id="editMatchModal" onclick="closeEditMatchModal(event)">
+        <div class="modal modal-lg" id="editMatchContent">
+            <!-- Dynamically rendered -->
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal-overlay" id="deleteModal" onclick="closeDeleteModal(event)">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3><i class="fas fa-trash-alt"></i> Maçı Sil</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Bu maçı silmek istediğinizden emin misiniz?<br><strong>Bu işlem geri alınamaz.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeDeleteModal()">İptal</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="fas fa-trash-alt"></i> Sil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- App Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
