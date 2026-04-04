@@ -1119,7 +1119,6 @@ function renderRules() {
             <button class="rules-tab active" onclick="switchRulesTab('duz', this)">🀄 Düz Okey</button>
             <button class="rules-tab" onclick="switchRulesTab('yuzbiir', this)">🎯 101 Okey</button>
             <button class="rules-tab" onclick="switchRulesTab('katlamali', this)">🔥 Katlamalı</button>
-            <button class="rules-tab" onclick="switchRulesTab('genel', this)">📝 Genel</button>
         </div>
 
         <div id="rules-duz" class="rules-content active">
@@ -1157,24 +1156,52 @@ function renderRules() {
 
         <div id="rules-yuzbiir" class="rules-content">
             <div class="rules-intro">
-                <strong>101 Okey</strong>, puan tabanlı bir format. Her el sonunda elde kalan taşların puanı toplanır; 101 puanı geçen oyuncu elenir.
+                <strong style="color:var(--gold); font-size:16px; font-family:'Cinzel',serif;">🎯 101 OKEY VE KMHC NİZAMNAMESİ</strong><br>
+                101 Okey, puan tabanlı ve disiplinli bir oyun formatıdır. Masaya oturan her oyuncu, aşağıda zikredilen KMHC maddelerini peşinen kabul ve taahhüt etmiş sayılır.
             </div>
+            
             <div class="rules-section">
-                <div class="rules-section-title"><i class="fas fa-chess-board"></i> Temel Kurallar</div>
+                <div class="rules-section-title" style="color:var(--gold)"><i class="fas fa-gavel"></i> I. AÇILIŞ VE İRADEYE DAİR HÜKÜMLER</div>
                 <ul class="rules-list">
-                    <li><span class="rule-num">1</span>Düz Okey ile aynı taş seti ve seri/grup kuralları geçerlidir.</li>
-                    <li><span class="rule-num">2</span>Her el sonunda elinde kalan taşların yüz değerleri toplanır ve o oyuncunun puanına eklenir.</li>
-                    <li><span class="rule-num">3</span>Okey taşları ve sahte okey = 0 puan değerindedir.</li>
-                    <li><span class="rule-num">4</span>101 veya üzerine çıkan oyuncu oyundan elenir.</li>
-                    <li><span class="rule-num">5</span>Son kalan oyuncu kazanır.</li>
+                    <li><span class="rule-num">1</span><strong>Tur-u Evvel:</strong> Oyunun ilk turu ısınma ve nizam turudur; hiçbir oyuncu elini açamaz.</li>
+                    <li><span class="rule-num">2</span><strong>Rücu Hakkı:</strong> Sırası henüz savuşturulmamış oyuncu, yaptığı hamleden dönme selahiyetine sahiptir. Soldan çektiği taşı mahaline iade edebilir; açtığı yahut işlediği taşları geri toplayabilir. Lakin sıra geçtiği an hüküm kesinleşir, dönüş yoktur.</li>
                 </ul>
             </div>
+
             <div class="rules-section">
-                <div class="rules-section-title"><i class="fas fa-star"></i> Özel Durumlar</div>
+                <div class="rules-section-title" style="color:var(--gold)"><i class="fas fa-hand-holding"></i> II. YANDAN ALINAN TAŞLAR VE TAZMİNAT SİSTEMİ</div>
                 <ul class="rules-list">
-                    <li><span class="rule-num">1</span><strong>Çifte Okey:</strong> Okey taşıyla kapanan oyuncunun rakiplerinin puanları iki katına çıkar.</li>
-                    <li><span class="rule-num">2</span><strong>Sıfırlama:</strong> 101 puana ulaşan oyuncu, o elde 0 puanla çıkarsa skoru sıfırlanabilir (gruba göre değişebilir).</li>
-                    <li><span class="rule-num">3</span>Tek kalan oyuncu kazandığında oyun biter.</li>
+                    <li><span class="rule-num">1</span><strong>Zorunlu İfşa:</strong> Atılan taşı haznesine dahil eden kişi, elini açmakla mükelleftir.</li>
+                    <li><span class="rule-num">2</span><strong>Per Cezası:</strong> Yandan aldığı taşla per teşkil edip açan oyuncu, aldığı taşın bedelinin 10 katı miktarında rakip takıma ceza puanı yazdırır.</li>
+                    <li><span class="rule-num">3</span><strong>Çift Cezası:</strong> Yandan aldığı taşla çift teşkil edip açan oyuncu, taş bedelinin 20 katı miktarında ceza puanı yansıtır.</li>
+                    <li><span class="rule-num">4</span><strong>Okey'in Kıymeti:</strong> Şayet alınan taş Okey ise, ceza hesaplamasında sabit kıymet 13 olarak kabul edilir.</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <div class="rules-section-title" style="color:var(--red)"><i class="fas fa-ban"></i> III. AĞIR CEZA MÜEYYİDELERİ (101 CEZALARI)</div>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Aşağıdaki hallerin vuku bulması durumunda, kuralı ihlal eden yahut rakibi lehine anında +101 puan ceza tahakkuk edilir:</p>
+                <ul class="rules-list">
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>Görkemli Açılış:</strong> 50 ve üzeri puanla per açılması durumunda rakip hanesine 101 ceza dercedilir.</li>
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>Kudretli Çift:</strong> 7 ve üzeri çift ile açan oyuncu, rakibine 101 ceza kilitler.</li>
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>Okey'in Gaspı:</strong> Masada açık duran Okey, Okey'i açan tarafın rakibi tarafından ele geçirilirse, karşı takıma 101 ceza yazılır.</li>
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>İşlek Cürmü:</strong> Masaya "işlek" taş bırakma gafletinde bulunan oyuncu, 101 puanla cezalandırılır.</li>
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>Bitiriş Hatası:</strong> Elinde Okey mevcut iken oyunu bitiren oyuncu, 101 ceza puanına müstahak olur.</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <div class="rules-section-title" style="color:var(--gold)"><i class="fas fa-eye"></i> IV. GÖSTERGE VE MÜSTESNA DURUMLAR</div>
+                <ul class="rules-list">
+                    <li><span class="rule-num">1</span><strong>Gösterge Sırrı:</strong> Masadaki göstergenin eşi şayet ilk turda oyuncunun eline gelirse, "Çift" giden oyuncu için Okey makamındadır. Lakin bu imtiyazdan faydalanmak isteyen kişi, ilk turda bu durumu masadaki diğer haziruna beyan etmekle mükelleftir. Sonraki turlarda bu taşın hükmü yoktur.</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <div class="rules-section-title" style="color:var(--gold)"><i class="fas fa-balance-scale"></i> V. ADALET-İ MUTLAKA VE HİLE DİSİPLİNİ</div>
+                <ul class="rules-list">
+                    <li><span class="rule-num">1</span><strong>İhbar ve Delil:</strong> Hileye tevessül eden oyuncu, sırası geçmeden evvel ifşa edilirse 101 ceza yer.</li>
+                    <li><span class="rule-num">2</span><strong>El Çabukluğu:</strong> Turu geçirmek gayesiyle yapılan hileli hamleler, tespit edildiği an süreye bakılmaksızın cezalandırılır. Lakin hile yapılıp sıra selametle savuşturulmuşsa, bu durum rakiplerin dikkatsizliği addolunur ve ceza düşer.</li>
                 </ul>
             </div>
         </div>
@@ -1231,19 +1258,7 @@ function renderRules() {
             </div>
         </div>
 
-        <div id="rules-genel" class="rules-content">
-            <div class="rules-section">
-                <div class="rules-section-title"><i class="fas fa-users"></i> Genel Kurallar</div>
-                <ul class="rules-list">
-                    <li><span class="rule-num">1</span>Oyun başlamadan önce hangi türün oynanacağı belirlenir.</li>
-                    <li><span class="rule-num">2</span>Taş çekme sırası saatin tersi yönünde ilerler.</li>
-                    <li><span class="rule-num">3</span>Masaya konulan taşlar geri alınamaz.</li>
-                    <li><span class="rule-num">4</span>Rakibin attığı taşı alırken o taşı mutlaka kullanmak zorundasınız.</li>
-                    <li><span class="rule-num">5</span>El açılmadan önce masaya taş konulamaz.</li>
-                    <li><span class="rule-num">6</span>Yanlış kapanma olduğunda oyuncu o eli kaybeder.</li>
-                </ul>
-            </div>
-        </div>
+
     </div>`;
 }
 
