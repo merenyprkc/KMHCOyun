@@ -1,6 +1,7 @@
 // js/db.js - Firebase Firestore veri yönetimi
 
 let db = null;
+let auth = null; // YENİ EKLENDİ: Kimlik doğrulama nesnesi
 let unsubPlayers = null;
 let unsubMatches = null;
 
@@ -9,6 +10,17 @@ function initDB() {
     try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
+        auth = firebase.auth(); // YENİ EKLENDİ: Auth servisini başlat
+
+        // Oturum durumunu dinle (Sayfa yenilense bile admin kalmanı sağlar)
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                state.adminAuthenticated = true;
+            } else {
+                state.adminAuthenticated = false;
+            }
+            if (state.currentPage === 'admin') renderPage();
+        });
 
         // Offline cache (tek sekme destekli)
         db.enablePersistence({ synchronizeTabs: true }).catch(err => {
@@ -92,9 +104,9 @@ async function seedInitialPlayers() {
     if (!snap.empty) return; // Zaten veri var
 
     const players = [
-        { name: 'Eren',    color: '#4e9af1' },
-        { name: 'Galip',   color: '#f0b429' },
-        { name: 'Said',    color: '#ef4444' },
+        { name: 'Eren', color: '#4e9af1' },
+        { name: 'Galip', color: '#f0b429' },
+        { name: 'Said', color: '#ef4444' },
         { name: 'Emirhan', color: '#10b981' },
         { name: 'Mustafa', color: '#8b5cf6' }
     ];
@@ -110,7 +122,7 @@ async function seedInitialPlayers() {
 
 // ─── Yardımcı ─────────────────────────────────────────────────
 function updateConnectionStatus(ok) {
-    const dot  = document.getElementById('connectionIndicator')?.querySelector('.conn-dot');
+    const dot = document.getElementById('connectionIndicator')?.querySelector('.conn-dot');
     const text = document.getElementById('connectionIndicator')?.querySelector('.conn-text');
     if (!dot || !text) return;
 
@@ -126,7 +138,7 @@ function updateConnectionStatus(ok) {
 }
 
 function getColorForName(name) {
-    const palette = ['#4e9af1','#f0b429','#ef4444','#10b981','#8b5cf6','#e67e22','#1abc9c'];
+    const palette = ['#4e9af1', '#f0b429', '#ef4444', '#10b981', '#8b5cf6', '#e67e22', '#1abc9c'];
     let h = 0;
     for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
     return palette[Math.abs(h) % palette.length];

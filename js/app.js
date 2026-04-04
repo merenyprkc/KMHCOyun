@@ -147,18 +147,18 @@ function renderLeaderboardTable(leaderboard, players) {
         </tr></thead>
         <tbody>
         ${leaderboard.map((s, i) => {
-            let rankHtml = '-';
-            let opacity = '1';
-            
-            if (s.isEligible) {
-                rankHtml = `<span class="rank-badge rank-${rank <= 3 ? rank : 'other'}">${rank}</span>`;
-                rank++;
-            } else {
-                rankHtml = `<span style="opacity: 0.3; font-size: 11px;">#</span>`;
-                opacity = '0.6';
-            }
+        let rankHtml = '-';
+        let opacity = '1';
 
-            return `
+        if (s.isEligible) {
+            rankHtml = `<span class="rank-badge rank-${rank <= 3 ? rank : 'other'}">${rank}</span>`;
+            rank++;
+        } else {
+            rankHtml = `<span style="opacity: 0.3; font-size: 11px;">#</span>`;
+            opacity = '0.6';
+        }
+
+        return `
             <tr onclick="showPlayerModal('${s.player.id}')" style="opacity: ${opacity}">
                 <td>${rankHtml}</td>
                 <td><div class="player-cell">${avatarHtml(s.player, 32)}<span class="player-name-cell">${s.player.name}</span></div></td>
@@ -173,7 +173,7 @@ function renderLeaderboardTable(leaderboard, players) {
                 </td>
                 <td>${s.streak > 1 ? `<span class="streak-badge"><i class="fas fa-fire"></i>${s.streak}</span>` : s.streak === 1 ? `<span style="color:var(--gold);font-size:12px">1 G</span>` : '-'}</td>
             </tr>`;
-        }).join('')}
+    }).join('')}
         </tbody>
     </table></div>`;
 }
@@ -340,7 +340,7 @@ function openMatchDetailModal(matchId) {
     if (match.stakes && match.stakes.type !== 'Yok' && match.stakes.type) {
         stakesHtml = `<div style="margin-top:8px; padding:12px; background:rgba(255,0,0,0.1); border:1px solid rgba(255,0,0,0.2); border-radius:8px;">
             <div style="color:var(--red); font-size:13px; font-weight:700; margin-bottom:4px"><i class="fas fa-sack-dollar"></i> İddia (${match.stakes.type})</div>
-            ${match.stakes.type === 'Hesabına' 
+            ${match.stakes.type === 'Hesabına'
                 ? `<div style="font-size:12px; color:var(--text-secondary)">Tutar: <b>${match.stakes.amount}₺</b> | Ödeyen: <b>${match.stakes.payer || '?'}</b></div>`
                 : `<div style="font-size:12px; color:var(--text-secondary)">Not: <b>${match.stakes.note || '?'}</b></div>`}
         </div>`;
@@ -610,7 +610,7 @@ function selectFormat(fmt) {
     renderIndivPlayers();
 }
 
-window.toggleStakesForm = function(val) {
+window.toggleStakesForm = function (val) {
     const detail = document.getElementById('stakesDetailSection');
     const h = document.getElementById('stakesHesabina');
     const d = document.getElementById('stakesDiger');
@@ -623,7 +623,7 @@ window.toggleStakesForm = function(val) {
     }
 }
 
-window.toggleEditStakesForm = function(val) {
+window.toggleEditStakesForm = function (val) {
     const detail = document.getElementById('editStakesDetailSection');
     const h = document.getElementById('editStakesHesabina');
     const d = document.getElementById('editStakesDiger');
@@ -658,7 +658,7 @@ function renderSpectatorsPool() {
     }).join('');
 }
 
-window.toggleSpectatorDOM = function(pid) {
+window.toggleSpectatorDOM = function (pid) {
     if (!state.matchForm.spectators) state.matchForm.spectators = [];
     const idx = state.matchForm.spectators.indexOf(pid);
     if (idx > -1) {
@@ -727,7 +727,7 @@ function cyclePlayerTeam(playerId) {
     } else if (inSpecs) {
         state.matchForm.spectators = spectators.filter(id => id !== playerId);
     }
-    
+
     // Senkronize et ve yeniden çiz
     renderPlayerPool();
 }
@@ -787,7 +787,7 @@ function selectWinnerPlayer(pid) {
 function renderScorePenaltySection() {
     const { format, team1, team2, indivPlayers } = state.matchForm;
     const sec = document.getElementById('scorePenaltySection');
-    const el  = document.getElementById('scorePenaltyInputs');
+    const el = document.getElementById('scorePenaltyInputs');
     if (!sec || !el) return;
 
     // Görüneceği
@@ -839,7 +839,7 @@ function renderScorePenaltySection() {
         const saved = {};
         indivPlayers.forEach(pid => {
             saved[pid] = {
-                score:   document.getElementById(`score_${pid}`)?.value || '',
+                score: document.getElementById(`score_${pid}`)?.value || '',
                 penalty: document.getElementById(`penalty_${pid}`)?.value || ''
             };
         });
@@ -924,7 +924,7 @@ async function submitMatch() {
             const p = parseInt(document.getElementById(`penalty_${pid}`)?.value || '0') || 0;
             const total = s + p;
             playerScores[pid] = { score: s, penalty: p };
-            
+
             if (total < minTotal) {
                 minTotal = total;
                 autoWinnerPlayerId = pid;
@@ -1349,29 +1349,58 @@ function renderAdminLogin() {
         <div class="card" style="text-align:center;padding:36px">
             <div style="font-size:52px;margin-bottom:16px">🔐</div>
             <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">Admin Girişi</h2>
-            <p style="color:var(--text-secondary);font-size:14px;margin-bottom:28px">KMHC Okey yönetim paneline erişmek için PIN giriniz.</p>
-            <input type="password" id="adminPinInput" class="form-input pin-input"
-                   placeholder="••••"
-                   onkeydown="if(event.key==='Enter') checkAdminPin()">
-            <button class="btn btn-primary" onclick="checkAdminPin()" style="width:100%;padding:14px;margin-top:16px">
+            <p style="color:var(--text-secondary);font-size:14px;margin-bottom:28px">Yönetim paneline erişmek için e-posta ve şifrenizi giriniz.</p>
+            
+            <input type="email" id="adminEmailInput" class="form-input" style="margin-bottom: 12px;" placeholder="E-posta adresiniz">
+            <input type="password" id="adminPasswordInput" class="form-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') attemptFirebaseLogin()">
+            
+            <button class="btn btn-primary" id="loginBtn" onclick="attemptFirebaseLogin()" style="width:100%;padding:14px;margin-top:16px">
                 <i class="fas fa-unlock"></i> Giriş Yap
             </button>
         </div>
     </div>`;
 }
 
-function checkAdminPin() {
-    const input = document.getElementById('adminPinInput');
-    if (!input) return;
-    if (input.value === ADMIN_PIN) {
-        state.adminAuthenticated = true;
-        renderPage();
-        showToast('Admin paneline hoş geldiniz 👋', 'success');
-    } else {
-        showToast('Hatalı PIN', 'error');
-        input.value = '';
-        input.focus();
+function attemptFirebaseLogin() {
+    const emailInput = document.getElementById('adminEmailInput');
+    const passwordInput = document.getElementById('adminPasswordInput');
+    const loginBtn = document.getElementById('loginBtn');
+
+    if (!emailInput || !passwordInput) return;
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+        showToast('E-posta ve şifre giriniz.', 'error');
+        return;
     }
+
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Doğrulanıyor...';
+
+    // Senin yapına (v8) uygun Firebase Auth Çağrısı
+    firebase.auth().signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+            state.adminAuthenticated = true;
+            renderPage();
+            showToast('Admin paneline hoş geldiniz Padişahım 👋', 'success');
+        })
+        .catch((error) => {
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = '<i class="fas fa-unlock"></i> Giriş Yap';
+            showToast('Hatalı e-posta veya şifre!', 'error');
+            passwordInput.value = '';
+            passwordInput.focus();
+        });
+}
+
+function logoutAdmin() {
+    firebase.auth().signOut().then(() => {
+        state.adminAuthenticated = false;
+        renderPage();
+        showToast('Güvenli çıkış yapıldı.', 'info');
+    });
 }
 
 function renderAdminPanel() {
@@ -1738,7 +1767,7 @@ function editCyclePlayerTeam(playerId) {
     if (!state.editForm.spectators) state.editForm.spectators = [];
     const { team1, team2, spectators } = state.editForm;
     const inT1 = team1.includes(playerId), inT2 = team2.includes(playerId), inSpecs = spectators.includes(playerId);
-    
+
     if (!inT1 && !inT2 && !inSpecs) {
         if (team1.length < 2) state.editForm.team1.push(playerId);
         else if (team2.length < 2) state.editForm.team2.push(playerId);
@@ -1777,7 +1806,7 @@ function renderEditSpectatorsPool() {
     }).join('');
 }
 
-window.toggleEditSpectatorDOM = function(pid) {
+window.toggleEditSpectatorDOM = function (pid) {
     if (!state.editForm.spectators) state.editForm.spectators = [];
     const idx = state.editForm.spectators.indexOf(pid);
     if (idx > -1) {
@@ -1856,12 +1885,12 @@ async function saveEditMatch() {
     } else {
         if (ef.indivPlayers.length < 2) { showToast('En az 2 oyuncu seçin', 'error'); return; }
     }
-    
+
     // Otomatik Kazanan (Admin için de geçerli ise autoWinner veya varolanı koru. Edit işleminde score input'ları gelmediği için burada mecburen eski state'i koruyalım veya "Edit için de puanları hesapla" özelliği eklemeliyiz). 
     // Plan gereği edit sayfası gelişmiş hale getirilecek. O zamana kadar autoWinner veya mevcut value korunacak.
     let wT = ef.winnerTeam;
     let wP = ef.winnerPlayerId;
-    
+
     const data = {
         date,
         gameType: ef.gameType,
