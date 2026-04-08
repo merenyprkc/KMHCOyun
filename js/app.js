@@ -51,6 +51,7 @@ function renderPage() {
         case 'players': pc.innerHTML = renderPlayers(); break;
         case 'add-match': pc.innerHTML = renderAddMatch(); initMatchForm(); break;
         case 'history': pc.innerHTML = renderHistory(); break;
+        case 'records': pc.innerHTML = renderRecords(); break;
         case 'teams': pc.innerHTML = renderTeams(); break;
         case 'rules': pc.innerHTML = renderRules(); break;
         case 'admin': pc.innerHTML = renderAdmin(); if (state.adminAuthenticated) setTimeout(initAdminColorSwatches, 50); break;
@@ -1107,6 +1108,87 @@ function renderPairCard(p) {
     </div>`;
 }
 
+// ─── RECORDS (ENLER) ──────────────────────────────────────────
+function renderRecords() {
+    const { matches, players } = state;
+    if (matches.length === 0) return emptyState('Kayıt Yok', 'Maç bulunamadı.', 'fa-trophy');
+
+    // Stats
+    const allStats = players.map(p => computePlayerStats(p, matches, players)).filter(s => s.total >= 5);
+    const pairs = computeTeamPairStats(matches, players).filter(p => p.games >= 3);
+
+    let maxDiffMatch = null, maxDiff = -1;
+    let maxPenaltyMatch = null, maxPenalty = -1, maxPenaltyEntity = '';
+    let maxHandsMatch = null, maxHands = -1;
+
+    matches.forEach(m => {
+        // Puan Farkı
+        if (m.format === 'teams' && m.teamScores) {
+            const diff = Math.abs((m.teamScores.team1.score + m.teamScores.team1.penalty) - (m.teamScores.team2.score + m.teamScores.team2.penalty));
+            if (diff > maxDiff) { maxDiff = diff; maxDiffMatch = m; }
+        } else if (m.format === 'individual' && m.playerScores) {
+            const scores = Object.values(m.playerScores).map(s => s.score + s.penalty).sort((a,b)=>a-b);
+            if (scores.length >= 2) {
+                const diff = Math.abs(scores[scores.length-1] - scores[0]);
+                if (diff > maxDiff) { maxDiff = diff; maxDiffMatch = m; }
+            }
+        }
+        // Ceza
+        if (m.format === 'teams' && m.teamScores) {
+            if (m.teamScores.team1.penalty > maxPenalty) { maxPenalty = m.teamScores.team1.penalty; maxPenaltyMatch = m; maxPenaltyEntity = 'Takım 1'; }
+            if (m.teamScores.team2.penalty > maxPenalty) { maxPenalty = m.teamScores.team2.penalty; maxPenaltyMatch = m; maxPenaltyEntity = 'Takım 2'; }
+        } else if (m.format === 'individual' && m.playerScores) {
+            for (const [pid, s] of Object.entries(m.playerScores)) {
+                if (s.penalty > maxPenalty) { maxPenalty = s.penalty; maxPenaltyMatch = m; maxPenaltyEntity = players.find(p=>p.id===pid)?.name||'?'; }
+            }
+        }
+        // El Sayısı
+        if (m.handCount && m.handCount > maxHands) { maxHands = m.handCount; maxHandsMatch = m; }
+    });
+
+    const worstTeam = pairs.length > 0 ? pairs.reduce((prev, curr) => curr.winRate < prev.winRate ? curr : prev) : null;
+    const worstPlayer = allStats.length > 0 ? allStats.reduce((prev, curr) => curr.winRate < prev.winRate ? curr : prev) : null;
+    const bestPlayer = allStats.length > 0 ? allStats.reduce((prev, curr) => curr.winRate > prev.winRate ? curr : prev) : null;
+    const topPlayed = allStats.length > 0 ? allStats.reduce((prev, curr) => curr.total > prev.total ? curr : prev) : null;
+
+    const renderValCard = (title, value, subtext, icon, colorClass) => `
+        <div class="stat-card ${colorClass}" style="height:100%">
+            <div class="stat-card-icon"><i class="fas ${icon}"></i></div>
+            <div class="stat-card-value" style="font-size:22px">${value}</div>
+            <div class="stat-card-label">${title}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.4">${subtext}</div>
+            ${title.includes('Maç') ? `<button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%" onclick="openMatchDetailModal('<TARGET_MATCH_ID>')"><i class="fas fa-eye"></i> Maçı Gör</button>` : ''}
+        </div>
+    `;
+
+    // To properly insert match ID we do string replace
+    const renderCardWithMatch = (title, value, mMatch, text, icon, color) => {
+        let card = renderValCard(title, value, text, icon, color);
+        if (mMatch && mMatch.id) card = card.replace('<TARGET_MATCH_ID>', mMatch.id);
+        return card;
+    };
+
+    return `
+    <div class="page-header">
+        <h1 class="page-title">🏆 Bütün Enler</h1>
+        <p class="page-subtitle">Tarihe Kazınan Rekorlar ve Hüsranlar</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:24px;">
+        ${maxDiffMatch ? renderCardWithMatch('En Çok Fark Atılan Maç', maxDiff + ' Puan', maxDiffMatch, buildMatchTeamsText(maxDiffMatch, players) + '<br>' + formatDateFull(maxDiffMatch.date), 'fa-arrows-alt-v', 'blue') : ''}
+        ${maxPenaltyMatch ? renderCardWithMatch('En Çok Ceza Yenilen Maç', maxPenalty + ' Ceza', maxPenaltyMatch, maxPenaltyEntity + ' (' + formatDateFull(maxPenaltyMatch.date) + ')', 'fa-gavel', 'red') : ''}
+        ${worstPlayer ? renderValCard('En Bahtsız Oyuncu', worstPlayer.player.name, '%' + (100 - worstPlayer.winRate) + ' Kaybetme Oranı (En az 5 maç)', 'fa-thumbs-down', 'red') : ''}
+        ${worstTeam ? renderValCard('En Uyumsuz Çift', worstTeam.player1.name + ' & ' + worstTeam.player2.name, '%' + (100 - worstTeam.winRate) + ' Kaybetme Oranı (En az 3 maç)', 'fa-heart-broken', 'purple') : ''}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;">
+        ${bestPlayer ? renderValCard('En İyi Kazanma Oranı', bestPlayer.player.name, '%' + bestPlayer.winRate + ' Oran (En az 5 maç)', 'fa-crown', 'gold') : ''}
+        ${topPlayed ? renderValCard('Okey Bağımlısı', topPlayed.player.name, topPlayed.total + ' Maç Yaptı', 'fa-dice', 'green') : ''}
+        ${maxHandsMatch ? renderCardWithMatch('En Uzun Süren Maç', maxHands + ' El', maxHandsMatch, buildMatchTeamsText(maxHandsMatch, players) + '<br>' + formatDateFull(maxHandsMatch.date), 'fa-hourglass-half', 'blue') : ''}
+    </div>
+    `;
+}
+
 // ─── RULES PAGE ───────────────────────────────────────────────
 function renderRules() {
     return `
@@ -1131,7 +1213,7 @@ function renderRules() {
                     <li><span class="rule-num">1</span>Oyun 106 taşla oynanır: sarı, mavi, kırmızı ve siyah renklerde 1'den 13'e kadar numaralı taşların 2 takımı + 2 adet sahte okey (joker).</li>
                     <li><span class="rule-num">2</span>4 kişi oynanır. Başlangıçta her oyuncuya 14'er taş dağıtılır (açan oyuncuya 15 taş verilir veya masadan ilk çeker).</li>
                     <li><span class="rule-num">3</span>Bir taş kapalı olarak gösterge konumuна yerleştirilir. Göstergenin bir üst numarası okey (joker) olur. Gösterge 13 ise okey 1 olur.</li>
-                    <li><span class="rule-num">4</span>Sahte okey (joker taşı) her renk ve sayıyı temsil edebilir.</li>
+                    <li><span class="rule-num">4</span>Okey taşıher renk ve sayıyı temsil edebilir.</li>
                 </ul>
             </div>
             <div class="rules-section">

@@ -58,6 +58,16 @@ function subscribeToMatches(callback) {
         .orderBy('date', 'desc')
         .onSnapshot(snap => {
             const matches = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            // Bilinmeyen tarihlileri her zaman en sona atıyoruz
+            matches.sort((a, b) => {
+                if (a.date === 'Bilinmeyen' && b.date !== 'Bilinmeyen') return 1;
+                if (a.date !== 'Bilinmeyen' && b.date === 'Bilinmeyen') return -1;
+                if (a.date > b.date) return -1;
+                if (a.date < b.date) return 1;
+                return 0;
+            });
+            
             callback(matches);
         }, err => {
             console.error('Matches snapshot error:', err);

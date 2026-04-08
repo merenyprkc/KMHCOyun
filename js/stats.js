@@ -14,7 +14,11 @@ function isWinner(playerId, match) {
 function computePlayerStats(player, matches, allPlayers) {
     const myMatches = matches.filter(m => (m.players || []).includes(player.id));
     const spectatorMatches = matches.filter(m => (m.spectators || []).includes(player.id));
-    const sorted    = [...myMatches].sort((a, b) => a.date.localeCompare(b.date));
+    const sorted    = [...myMatches].sort((a, b) => {
+        if (a.date === 'Bilinmeyen' && b.date !== 'Bilinmeyen') return 1;
+        if (a.date !== 'Bilinmeyen' && b.date === 'Bilinmeyen') return -1;
+        return a.date > b.date ? 1 : (a.date < b.date ? -1 : 0);
+    });
 
     let wins = 0, losses = 0;
     let currentStreak = 0, bestStreak = 0, finalStreak = 0;
@@ -83,7 +87,11 @@ function computePlayerStats(player, matches, allPlayers) {
         teamWins,
         spectatorGames: spectatorMatches.length,
         recentMatches: [...myMatches]
-            .sort((a, b) => b.date.localeCompare(a.date))
+            .sort((a, b) => {
+                if (a.date === 'Bilinmeyen' && b.date !== 'Bilinmeyen') return 1;
+                if (a.date !== 'Bilinmeyen' && b.date === 'Bilinmeyen') return -1;
+                return a.date > b.date ? -1 : (a.date < b.date ? 1 : 0);
+            })
             .slice(0, 10)
     };
 }
@@ -149,7 +157,11 @@ function computeLeaderboard(playerStats) {
 function computeRecentForm(playerId, matches, n = 5) {
     const recent = [...matches]
         .filter(m => (m.players || []).includes(playerId))
-        .sort((a, b) => b.date.localeCompare(a.date))
+        .sort((a, b) => {
+            if (a.date === 'Bilinmeyen' && b.date !== 'Bilinmeyen') return 1;
+            if (a.date !== 'Bilinmeyen' && b.date === 'Bilinmeyen') return -1;
+            return a.date > b.date ? -1 : (a.date < b.date ? 1 : 0);
+        })
         .slice(0, n);
     return recent.map(m => ({
         won:  isWinner(playerId, m),
