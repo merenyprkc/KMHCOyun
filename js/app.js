@@ -1127,9 +1127,9 @@ function renderRecords() {
             const diff = Math.abs((m.teamScores.team1.score + m.teamScores.team1.penalty) - (m.teamScores.team2.score + m.teamScores.team2.penalty));
             if (diff > maxDiff) { maxDiff = diff; maxDiffMatch = m; }
         } else if (m.format === 'individual' && m.playerScores) {
-            const scores = Object.values(m.playerScores).map(s => s.score + s.penalty).sort((a,b)=>a-b);
+            const scores = Object.values(m.playerScores).map(s => s.score + s.penalty).sort((a, b) => a - b);
             if (scores.length >= 2) {
-                const diff = Math.abs(scores[scores.length-1] - scores[0]);
+                const diff = Math.abs(scores[scores.length - 1] - scores[0]);
                 if (diff > maxDiff) { maxDiff = diff; maxDiffMatch = m; }
             }
         }
@@ -1139,7 +1139,7 @@ function renderRecords() {
             if (m.teamScores.team2.penalty > maxPenalty) { maxPenalty = m.teamScores.team2.penalty; maxPenaltyMatch = m; maxPenaltyEntity = 'Takım 2'; }
         } else if (m.format === 'individual' && m.playerScores) {
             for (const [pid, s] of Object.entries(m.playerScores)) {
-                if (s.penalty > maxPenalty) { maxPenalty = s.penalty; maxPenaltyMatch = m; maxPenaltyEntity = players.find(p=>p.id===pid)?.name||'?'; }
+                if (s.penalty > maxPenalty) { maxPenalty = s.penalty; maxPenaltyMatch = m; maxPenaltyEntity = players.find(p => p.id === pid)?.name || '?'; }
             }
         }
         // El Sayısı
