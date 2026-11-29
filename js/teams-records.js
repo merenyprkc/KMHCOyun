@@ -93,7 +93,7 @@ function renderRecords() {
             <div class="stat-card-icon"><i class="fas ${icon}"></i></div>
             <div class="stat-card-value" style="font-size:22px">${value}</div>
             <div class="stat-card-label">${title}</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.4">${subtext}</div>
+            <div class="stat-card-sub">${subtext}</div>
             ${title.includes('Maç') ? `<button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%" onclick="openMatchDetailModal('<TARGET_MATCH_ID>')"><i class="fas fa-eye"></i> Maçı Gör</button>` : ''}
         </div>
     `;
