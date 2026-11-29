@@ -215,7 +215,7 @@ function lbRowHtml(s, shownRank, eligible) {
             </div>
             <div class="lb-bar"><i style="width:${s.winRate}%;background:${tone}"></i></div>
         </div>
-        <div class="lb-wins">${s.wins}<span>galibiyet</span></div>
+        <div class="lb-wins">${s.wins}<span>galibiyet</span><small class="lb-games">${s.total} maçta</small></div>
         <div class="lb-rate">%${s.winRate}</div>
     </div>`;
 }

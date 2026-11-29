@@ -1355,3 +1355,5 @@ input[type="checkbox"] { accent-color: var(--ink); width: 17px; height: 17px; }
 /* Renkli kartlardaki alt yazılar: gri yerine kartın koyu mürekkep rengi */
 .stat-card-sub { font-size: 13px; font-weight: 600; color: var(--ink-fixed); opacity: .82; margin-top: 6px; line-height: 1.45; }
 .stat-card-sub span[style*="text-muted"] { color: inherit !important; opacity: .7; }
+
+.lb-wins .lb-games { display: block; font-size: 11px; font-weight: 500; color: var(--muted); opacity: .6; margin-top: 1px; line-height: 1.1; }
