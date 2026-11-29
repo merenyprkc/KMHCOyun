@@ -20,9 +20,9 @@ function computePlayerStats(player, matches, allPlayers) {
         return a.date > b.date ? 1 : (a.date < b.date ? -1 : 0);
     });
 
-    let wins = 0, losses = 0;
+    let wins = 0, losses = 0, draws = 0;
     let currentStreak = 0, bestStreak = 0, finalStreak = 0;
-    const gameTypes = { 'düz': 0, '101': 0, 'katlamalı': 0 };
+    const gameTypes = {};
     const teamGames = {}, teamWins = {};
 
     for (const match of sorted) {
@@ -34,6 +34,9 @@ function computePlayerStats(player, matches, allPlayers) {
                 currentStreak++;
                 if (currentStreak > bestStreak) bestStreak = currentStreak;
             }
+        } else if (match.format === 'teams' && match.winnerTeam === 'draw') {
+            draws++;
+            if (match.date !== 'Bilinmeyen') currentStreak = 0;
         } else {
             losses++;
             if (match.date !== 'Bilinmeyen') {
@@ -42,7 +45,7 @@ function computePlayerStats(player, matches, allPlayers) {
         }
 
         const gt = (match.gameType || '').toLowerCase();
-        if (gt in gameTypes) gameTypes[gt]++;
+        if (gt) gameTypes[gt] = (gameTypes[gt] || 0) + 1;
 
         // Partner istatistikleri (sadece takım maçlarında)
         if (match.format === 'teams') {
@@ -78,6 +81,7 @@ function computePlayerStats(player, matches, allPlayers) {
         wins,
         losses,
         winRate,
+        draws,
         gameTypes,
         streak:     finalStreak,
         bestStreak,
@@ -192,4 +196,82 @@ function formatDateFull(dateStr) {
     if (dateStr === 'Bilinmeyen' || dateStr.includes('04-04')) return 'Bilinmeyen Tarih';
     const { day, month, year } = formatDate(dateStr);
     return `${day} ${month} ${year}`;
+}
+
+
+// ─── Göreli Tarih (Bugün, Dün, Cuma, 12 Kas) ──────────────────
+function formatRelativeDate(dateStr) {
+    if (!dateStr || dateStr === 'Bilinmeyen' || dateStr.includes('04-04')) return 'Tarih yok';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (!y || !m || !d) return dateStr;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const then = new Date(y, m - 1, d);
+    const diff = Math.round((today - then) / 86400000);
+    if (diff === 0) return 'Bugün';
+    if (diff === 1) return 'Dün';
+    if (diff > 1 && diff < 7) return ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][then.getDay()];
+    const f = formatDate(dateStr);
+    return `${parseInt(f.day, 10)} ${f.month}${diff > 300 ? ' ' + f.year : ''}`;
+}
+
+
+// ─── Dönem filtresi ───────────────────────────────────────────
+const PERIODS = [
+    { key: '', label: 'Tüm zamanlar' },
+    { key: 'month', label: 'Bu ay' },
+    { key: '30d', label: 'Son 30 gün' },
+    { key: 'year', label: 'Bu yıl' }
+];
+
+function matchInPeriod(match, period) {
+    if (!period) return true;
+    if (!match.date || match.date === 'Bilinmeyen') return false;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    if (period === 'month') return match.date.startsWith(`${now.getFullYear()}-${pad(now.getMonth() + 1)}`);
+    if (period === 'year') return match.date.startsWith(`${now.getFullYear()}-`);
+    if (period === '30d') {
+        const from = new Date(now.getTime() - 30 * 86400000);
+        const f = `${from.getFullYear()}-${pad(from.getMonth() + 1)}-${pad(from.getDate())}`;
+        return match.date >= f;
+    }
+    return true;
+}
+
+// ─── Kafa kafaya ──────────────────────────────────────────────
+function computeHeadToHead(aId, bId, matches, gameKey) {
+    const res = { against: { total: 0, aWins: 0, bWins: 0, other: 0 }, together: { total: 0, wins: 0 }, recent: [] };
+    const list = matches
+        .filter(m => (m.players || []).includes(aId) && (m.players || []).includes(bId))
+        .filter(m => !gameKey || (m.gameType || '').toLowerCase() === gameKey)
+        .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+    list.forEach(m => {
+        let kind, aWon = false, bWon = false;
+        if (m.format === 'teams') {
+            const sideOf = id => (m.team1 || []).includes(id) ? 'team1' : ((m.team2 || []).includes(id) ? 'team2' : null);
+            const sa = sideOf(aId), sb = sideOf(bId);
+            if (!sa || !sb) return;
+            if (sa === sb) {
+                kind = 'together';
+                res.together.total++;
+                if (m.winnerTeam === sa) res.together.wins++;
+                res.recent.push({ match: m, kind, result: m.winnerTeam === 'draw' ? 'draw' : (m.winnerTeam === sa ? 'win' : 'loss') });
+                return;
+            }
+            kind = 'against';
+            aWon = m.winnerTeam === sa; bWon = m.winnerTeam === sb;
+        } else {
+            kind = 'against';
+            aWon = (m.winners || []).includes(aId);
+            bWon = (m.winners || []).includes(bId);
+        }
+        res.against.total++;
+        if (m.winnerTeam === 'draw') res.against.draws = (res.against.draws || 0) + 1;
+        else if (aWon && !bWon) res.against.aWins++;
+        else if (bWon && !aWon) res.against.bWins++;
+        else res.against.other++;
+        res.recent.push({ match: m, kind, result: m.winnerTeam === 'draw' ? 'draw' : (aWon && !bWon ? 'a' : (bWon && !aWon ? 'b' : 'none')) });
+    });
+    res.recent = res.recent.slice(0, 8);
+    return res;
 }

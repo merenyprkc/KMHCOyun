@@ -4,6 +4,7 @@ let db = null;
 let auth = null; // YENİ EKLENDİ: Kimlik doğrulama nesnesi
 let unsubPlayers = null;
 let unsubMatches = null;
+let unsubGames = null;
 
 // ─── Başlatma ────────────────────────────────────────────────
 function initDB() {
@@ -19,7 +20,7 @@ function initDB() {
             } else {
                 state.adminAuthenticated = false;
             }
-            if (state.currentPage === 'admin') renderPage();
+            renderPage();
         });
 
         // Offline cache (tek sekme destekli)
@@ -75,6 +76,34 @@ function subscribeToMatches(callback) {
         });
 }
 
+function subscribeToGames(callback) {
+    if (unsubGames) unsubGames();
+    unsubGames = db.collection('games')
+        .onSnapshot(snap => {
+            callback(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        }, err => {
+            console.error('Games snapshot error:', err);
+            showToast('Özel oyunlar okunamadı. Firestore kurallarına "games" koleksiyonu için okuma izni ekle.', 'error');
+            callback([]);
+        });
+}
+
+// ─── Oyun CRUD ────────────────────────────────────────────────
+async function addGame(key, data) {
+    return db.collection('games').doc(key).set({
+        ...data,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+}
+
+async function updateGame(key, data) {
+    return db.collection('games').doc(key).update(data);
+}
+
+async function deleteGame(key) {
+    return db.collection('games').doc(key).delete();
+}
+
 // ─── Oyuncu CRUD ──────────────────────────────────────────────
 async function addPlayer(name, color) {
     return db.collection('players').add({
@@ -114,11 +143,11 @@ async function seedInitialPlayers() {
     if (!snap.empty) return; // Zaten veri var
 
     const players = [
-        { name: 'Eren', color: '#4e9af1' },
-        { name: 'Galip', color: '#f0b429' },
-        { name: 'Said', color: '#ef4444' },
-        { name: 'Emirhan', color: '#10b981' },
-        { name: 'Mustafa', color: '#8b5cf6' }
+        { name: 'Eren', color: '#86B8E8' },
+        { name: 'Galip', color: '#F2B94F' },
+        { name: 'Said', color: '#F2785C' },
+        { name: 'Emirhan', color: '#9CCB9A' },
+        { name: 'Mustafa', color: '#B8A6E8' }
     ];
 
     const batch = db.batch();
@@ -148,7 +177,7 @@ function updateConnectionStatus(ok) {
 }
 
 function getColorForName(name) {
-    const palette = ['#4e9af1', '#f0b429', '#ef4444', '#10b981', '#8b5cf6', '#e67e22', '#1abc9c'];
+    const palette = ['#86B8E8', '#F2B94F', '#F2785C', '#9CCB9A', '#B8A6E8', '#F4A8C0', '#86B8E8'];
     let h = 0;
     for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
     return palette[Math.abs(h) % palette.length];
