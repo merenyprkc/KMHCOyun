@@ -6,6 +6,12 @@ let unsubPlayers = null;
 let unsubMatches = null;
 let unsubGames = null;
 
+// Yerel önbellekten gelen boş ilk yanıt "veri yok" demek değildir; sunucu cevabını bekle
+// (aksi halde sayfa önce boş çizilir, sonra dolar ve yenileniyormuş gibi görünür)
+function isEmptyCacheSnap(snap) {
+    return !!(snap.metadata && snap.metadata.fromCache && snap.empty);
+}
+
 // ─── Başlatma ────────────────────────────────────────────────
 function initDB() {
     try {
@@ -20,7 +26,7 @@ function initDB() {
             } else {
                 state.adminAuthenticated = false;
             }
-            renderPage();
+            scheduleRender();
         });
 
         // Offline cache (tek sekme destekli)
@@ -44,9 +50,10 @@ function subscribeToPlayers(callback) {
     if (unsubPlayers) unsubPlayers();
     unsubPlayers = db.collection('players')
         .orderBy('name')
-        .onSnapshot(snap => {
+        .onSnapshot({ includeMetadataChanges: true }, snap => {
+            if (isEmptyCacheSnap(snap)) return;
             const players = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            callback(players);
+            callback(players, !snap.metadata.fromCache);
         }, err => {
             console.error('Players snapshot error:', err);
             showToast('Oyuncu verisi alınamadı', 'error');
@@ -57,7 +64,8 @@ function subscribeToMatches(callback) {
     if (unsubMatches) unsubMatches();
     unsubMatches = db.collection('matches')
         .orderBy('date', 'desc')
-        .onSnapshot(snap => {
+        .onSnapshot({ includeMetadataChanges: true }, snap => {
+            if (isEmptyCacheSnap(snap)) return;
             const matches = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             
             // Bilinmeyen tarihlileri her zaman en sona atıyoruz
@@ -69,7 +77,7 @@ function subscribeToMatches(callback) {
                 return 0;
             });
             
-            callback(matches);
+            callback(matches, !snap.metadata.fromCache);
         }, err => {
             console.error('Matches snapshot error:', err);
             showToast('Maç verisi alınamadı', 'error');
@@ -79,12 +87,13 @@ function subscribeToMatches(callback) {
 function subscribeToGames(callback) {
     if (unsubGames) unsubGames();
     unsubGames = db.collection('games')
-        .onSnapshot(snap => {
-            callback(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        .onSnapshot({ includeMetadataChanges: true }, snap => {
+            if (isEmptyCacheSnap(snap)) return;
+            callback(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })), !snap.metadata.fromCache);
         }, err => {
             console.error('Games snapshot error:', err);
             showToast('Özel oyunlar okunamadı. Firestore kurallarına "games" koleksiyonu için okuma izni ekle.', 'error');
-            callback([]);
+            callback([], true);
         });
 }
 

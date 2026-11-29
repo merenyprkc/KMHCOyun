@@ -25,6 +25,9 @@ const state = {
     leaderboardFilter: '',
     periodFilter: '',
     showIneligible: false,
+    ready: { players: false, matches: false, games: false, fonts: false },
+    lastRenderKey: null,
+    firstRendered: false,
     adminOpen: {},
     h2h: { a: '', b: '', game: '' },
     games: []
@@ -61,7 +64,7 @@ function navigate(page) {
     document.querySelectorAll('.nav-item').forEach(el => {
         el.classList.toggle('active', el.dataset.page === (page === 'add-match' ? 'admin' : page));
     });
-    renderPage();
+    renderPage(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -118,12 +121,30 @@ function scrollToLeaderboard() {
     document.getElementById('siralama')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function renderPage() {
+// Veri ve oturum olayları art arda gelir; ilk veriler gelene kadar bekleyip tek seferde çiz
+let _renderTimer = null;
+function scheduleRender() {
+    if (!state.ready.players || !state.ready.matches || !state.ready.games || !state.ready.fonts) return;
+    clearTimeout(_renderTimer);
+    _renderTimer = setTimeout(() => {
+        // Veri ve oturum aynıysa yeniden çizme (boşuna yenileniyormuş gibi görünmesin)
+        const key = JSON.stringify([state.players, state.matches, state.games, state.adminAuthenticated, state.currentPage]);
+        if (state.firstRendered && key === state.lastRenderKey) return;
+        state.lastRenderKey = key;
+        // Sayfa ilk kez çiziliyorsa animasyon bir kez oynasın, sonraki yenilemeler sessiz olsun
+        renderPage(!state.firstRendered);
+        state.firstRendered = true;
+    }, 60);
+}
+
+function renderPage(animate) {
     if (state.currentPage === 'add-match' && !state.adminAuthenticated) state.currentPage = 'admin';
     const pc = document.getElementById('pageContent');
     pc.classList.remove('page-enter');
-    void pc.offsetWidth;
-    pc.classList.add('page-enter');
+    if (animate) {
+        void pc.offsetWidth;
+        pc.classList.add('page-enter');
+    }
 
     switch (state.currentPage) {
         case 'dashboard': pc.innerHTML = renderDashboard(); break;

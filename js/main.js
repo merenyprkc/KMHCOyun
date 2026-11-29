@@ -28,6 +28,7 @@ document.querySelectorAll('.nav-item').forEach(el => {
 
 // ─── INIT ─────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', async () => {
+    setTimeout(() => showChangelog(), 600);
     if (IS_DEMO_MODE) {
         renderSetupScreen();
         return;
@@ -40,18 +41,42 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     await seedInitialPlayers();
 
-    subscribeToPlayers(players => {
+    // İlk çizimi, yerel önbellekteki eski veriyle değil sunucudan gelen güncel veriyle yap.
+    // Aksi halde oyun kartlarının sırası önce eski sayılarla çizilip sonra değişir.
+    subscribeToPlayers((players, fresh) => {
         state.players = players;
-        renderPage();
+        if (fresh) state.ready.players = true;
+        scheduleRender();
     });
 
-    subscribeToGames(games => {
+    subscribeToGames((games, fresh) => {
         state.games = games;
-        renderPage();
+        if (fresh) state.ready.games = true;
+        scheduleRender();
     });
 
-    subscribeToMatches(matches => {
+    subscribeToMatches((matches, fresh) => {
         state.matches = matches;
-        renderPage();
+        if (fresh) state.ready.matches = true;
+        scheduleRender();
     });
+
+    // Yazı tipleri ve ikonlar yüklenmeden çizme: sonradan harfler/ikonlar yer değiştirip sayfa "yenileniyor" gibi görünür
+    const fontLoads = [
+        '800 16px "Bricolage Grotesque"', '500 16px "Bricolage Grotesque"',
+        '400 16px Inter', '700 16px Inter', '800 16px Inter',
+        '900 16px "Font Awesome 6 Free"', '400 16px "Font Awesome 6 Free"'
+    ].map(f => document.fonts ? document.fonts.load(f).catch(() => { }) : Promise.resolve());
+    Promise.race([Promise.all(fontLoads), new Promise(r => setTimeout(r, 2000))]).then(() => {
+        state.ready.fonts = true;
+        scheduleRender();
+    });
+
+    // Bir koleksiyon hiç cevap vermezse (izin hatası vb.) yükleme ekranında takılma
+    setTimeout(() => {
+        if (!state.firstRendered) {
+            state.ready = { players: true, matches: true, games: true, fonts: true };
+            scheduleRender();
+        }
+    }, 3000);
 });

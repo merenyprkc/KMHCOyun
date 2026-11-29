@@ -32,6 +32,8 @@ function allGames() {
         builtin: false,
         ruleTab: 'g-' + g.id
     }));
+    // Sunucu/önbellek sırası değişse de görünüm sabit kalsın
+    custom.sort((a, b) => a.key.localeCompare(b.key, 'tr'));
     return [...BUILTIN_GAMES, ...custom];
 }
 
