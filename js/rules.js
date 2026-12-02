@@ -135,6 +135,16 @@ const RULES_BUILTIN = {
                     <li><span class="rule-num">2</span><strong>El Çabukluğu:</strong> Turu geçirmek gayesiyle yapılan hileli hamleler, tespit edildiği an süreye bakılmaksızın cezalandırılır. Lakin hile yapılıp sıra selametle savuşturulmuşsa, bu durum rakiplerin dikkatsizliği addolunur ve ceza düşer.</li>
                 </ul>
             </div>
+
+            <div class="rules-section">
+                <div class="rules-section-title" style="color:var(--red)"><i class="fas fa-hand-fist"></i> VI. ELDEN BİTİŞ VE KATLAMA HÜKÜMLERİ</div>
+                <ul class="rules-list">
+                    <li><span class="rule-num">1</span><strong>Elden Bitişin Tarifi:</strong> Hiçbir per yahut çift indirmeksizin, bütün taşlarını perlere dizip son taşı atarak oyunu bitirmeye "elden bitiş" denir. Önce açma şartının (101 barajı) yerine getirilmesi aranmaz; el tek hamlede kapanır.</li>
+                    <li><span class="rule-num">2</span><strong>Katlama Çarpanları:</strong> Çarpanlar üst üste biner. Elden bitişte cezalar 2 ile çarpılır; elden bitip son taşı Okey atarak bitiren oyuncu için cezalar bir kez daha 2 ile çarpılır.</li>
+                    <li><span class="rule-num">3</span><strong>Okey ile Bitişin Müstesnası:</strong> Elden bitişte son taşın Okey olması, III. bölümdeki "Bitiriş Hatası" hükmünden istisnadır; bu halde 101 ceza yazılmaz, yukarıdaki Okey ile elden bitiş çarpanı uygulanır.</li>
+                    <li><span class="rule-num" style="background:var(--red); border-color:var(--red); color: white;">!</span><strong>Eşin Açması:</strong> Eşi (takım arkadaşı) elini açmış olan oyuncunun takımı "açmış" sayılır. Bu durumda oyuncu sonradan eli bitirse bile bitiş elden bitiş sayılmaz; elden bitiş çarpanları düşer ve normal bitiş cezası uygulanır.</li>
+                </ul>
+            </div>
         `
 };
 

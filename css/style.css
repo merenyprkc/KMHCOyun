@@ -1042,7 +1042,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 17px; height: 17px; }
 :root[data-theme="dark"] .rules-section-title i { color: var(--coral); }
 
 .rules-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.rules-list li { display: flex; gap: 14px; font-size: 15px; line-height: 1.65; color: var(--text); }
+.rules-list li { display: flow-root; font-size: 15px; line-height: 1.65; color: var(--text); }
 .rule-num {
     min-width: 28px; height: 28px;
     background: var(--sky);
@@ -1053,6 +1053,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 17px; height: 17px; }
     font-family: var(--font-display);
     font-size: 13px; font-weight: 800;
     flex-shrink: 0; margin-top: 1px;
+    float: left; margin-right: 14px;
 }
 
 /* --- 18. SKOR / CEZA --- */
