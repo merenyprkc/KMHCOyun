@@ -101,7 +101,7 @@ function buildEditMatchHTML() {
         <div id="editExtraSettingsSection" style="margin-top:24px; border-top:1px solid var(--border); padding-top:16px;">
             <div class="form-section" id="editHandCountWrap">
                 <label class="form-label">Oynanan El Sayısı</label>
-                <input type="number" id="editMatchHandCount" class="form-input" value="${state.editForm.handCount || ''}" min="1">
+                <input type="number" inputmode="numeric" id="editMatchHandCount" class="form-input" value="${state.editForm.handCount || ''}" min="1">
             </div>
 
             <div class="form-section">
@@ -129,7 +129,7 @@ function buildEditMatchHTML() {
                     <div id="editStakesHesabina" style="display:${state.editForm.stakes.type === 'Hesabına' ? 'flex' : 'none'}; flex-direction:column; gap:8px;">
                         <div>
                             <label class="form-label" style="font-size: 11px;">Hesap Tutarı (₺)</label>
-                            <input type="number" id="editStakesAmount" class="form-input" value="${state.editForm.stakes.amount || ''}" min="0">
+                            <input type="number" inputmode="numeric" id="editStakesAmount" class="form-input" value="${state.editForm.stakes.amount || ''}" min="0">
                         </div>
                         <div>
                             <label class="form-label" style="font-size: 11px;">Ödeyen / Taraf</label>

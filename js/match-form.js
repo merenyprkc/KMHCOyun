@@ -80,7 +80,7 @@ function renderAddMatch() {
                 <!-- El Sayısı -->
                 <div class="form-section" id="handCountWrap">
                     <label class="form-label">Oynanan El Sayısı</label>
-                    <input type="number" id="matchHandCount" class="form-input" placeholder="Kaç el oynandı? (Örn: 11)" min="1">
+                    <input type="number" inputmode="numeric" id="matchHandCount" class="form-input" placeholder="Kaç el oynandı? (Örn: 11)" min="1">
                 </div>
 
                 <!-- Lokasyon ve Yancılar -->
@@ -112,7 +112,7 @@ function renderAddMatch() {
                         <div id="stakesHesabina" style="display:none; flex-direction:column; gap:8px;">
                             <div>
                                 <label class="form-label" style="font-size: 11px;">Hesap Tutarı (₺)</label>
-                                <input type="number" id="stakesAmount" class="form-input" placeholder="0" min="0">
+                                <input type="number" inputmode="numeric" id="stakesAmount" class="form-input" placeholder="0" min="0">
                             </div>
                             <div>
                                 <label class="form-label" style="font-size: 11px;">Ödeyen / Taraf</label>
@@ -450,12 +450,12 @@ function renderScorePenaltySection() {
                 <div class="score-inputs">
                     <div class="score-input-group">
                         <span class="score-input-label">Puan</span>
-                        <input type="number" id="team_score_${teamKey}" class="form-input score-num-input"
+                        <input type="number" inputmode="numeric" id="team_score_${teamKey}" class="form-input score-num-input"
                                placeholder="0" min="0" value="${savedVals.score}">
                     </div>
                     <div class="score-input-group">
                         <span class="score-input-label">Ceza</span>
-                        <input type="number" id="team_penalty_${teamKey}" class="form-input score-num-input"
+                        <input type="number" inputmode="numeric" id="team_penalty_${teamKey}" class="form-input score-num-input"
                                placeholder="0" min="0" value="${savedVals.penalty}">
                     </div>
                 </div>
@@ -485,12 +485,12 @@ function renderScorePenaltySection() {
                 <div class="score-inputs">
                     <div class="score-input-group">
                         <span class="score-input-label">Puan</span>
-                        <input type="number" id="score_${pid}" class="form-input score-num-input"
+                        <input type="number" inputmode="numeric" id="score_${pid}" class="form-input score-num-input"
                                placeholder="0" min="0" value="${saved[pid]?.score || ''}">
                     </div>
                     <div class="score-input-group">
                         <span class="score-input-label">Ceza</span>
-                        <input type="number" id="penalty_${pid}" class="form-input score-num-input"
+                        <input type="number" inputmode="numeric" id="penalty_${pid}" class="form-input score-num-input"
                                placeholder="0" min="0" value="${saved[pid]?.penalty || ''}">
                     </div>
                 </div>

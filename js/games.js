@@ -128,7 +128,7 @@ function renderCustomFieldInputs(fields, values, prefix) {
         const id = prefix + f.id;
         const v = values?.[f.id];
         let input;
-        if (f.type === 'number') input = `<input type="number" id="${id}" class="form-input" value="${v ?? ''}">`;
+        if (f.type === 'number') input = `<input type="number" inputmode="decimal" id="${id}" class="form-input" value="${v ?? ''}">`;
         else if (f.type === 'choice') input = `<select id="${id}" class="form-input"><option value="">Seçilmedi</option>${f.choices.map(c => `<option value="${esc(c)}" ${v === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
         else if (f.type === 'bool') input = `<select id="${id}" class="form-input"><option value="">Seçilmedi</option><option value="yes" ${v === true ? 'selected' : ''}>Evet</option><option value="no" ${v === false ? 'selected' : ''}>Hayır</option></select>`;
         else input = `<input type="text" id="${id}" class="form-input" value="${esc(v ?? '')}">`;
