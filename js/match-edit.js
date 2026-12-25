@@ -229,7 +229,7 @@ function renderEditPlayerPool() {
     if (!pool) return;
     if (!state.editForm.spectators) state.editForm.spectators = [];
     const { team1, team2, spectators } = state.editForm;
-    pool.innerHTML = state.players.map(p => {
+    pool.innerHTML = playersByMatchCount().map(p => {
         const inT1 = team1.includes(p.id), inT2 = team2.includes(p.id);
         const inSpecs = spectators.includes(p.id);
         const cls = inT1 ? 'in-team1' : inT2 ? 'in-team2' : inSpecs ? 'in-specs' : '';
@@ -291,7 +291,7 @@ function renderEditSpectatorsPool() {
         selected = [...new Set([...selected, ...spectators])];
     }
 
-    pool.innerHTML = state.players.filter(p => !playingIds.includes(p.id)).map(p => {
+    pool.innerHTML = playersByMatchCount().filter(p => !playingIds.includes(p.id)).map(p => {
         const isSel = selected.includes(p.id);
         return `<button class="option-btn ${isSel ? 'selected' : ''}" style="padding:6px 12px;font-size:12px;flex:none;" data-id="${p.id}" onclick="this.classList.toggle('selected'); toggleEditSpectatorDOM('${p.id}')">
             ${p.name}
@@ -320,7 +320,7 @@ function editSelectWinnerTeam(team) {
 function renderEditIndivPlayers() {
     const el = document.getElementById('editIndivPlayerBtns');
     if (!el) return;
-    el.innerHTML = state.players.map(p => {
+    el.innerHTML = playersByMatchCount().map(p => {
         const sel = state.editForm.indivPlayers.includes(p.id);
         return `<button class="indiv-player-btn ${sel ? 'selected' : ''}" onclick="editToggleIndivPlayer('${p.id}')">
             ${avatarHtml(p, 24)} ${p.name}

@@ -58,6 +58,13 @@ function avatarHtml(player, size = 34) {
     return `<div class="player-avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px;background:${playerTone(player.color)}">${initials}</div>`;
 }
 
+// Oyuncu seçim listeleri: en çok maç oynayan en başta (eşitlikte ada göre sıra korunur)
+function playersByMatchCount() {
+    const count = {};
+    state.matches.forEach(m => new Set(m.players || []).forEach(id => count[id] = (count[id] || 0) + 1));
+    return [...state.players].sort((a, b) => (count[b.id] || 0) - (count[a.id] || 0));
+}
+
 // ─── Router ───────────────────────────────────────────────────
 function navigate(page) {
     state.currentPage = page;

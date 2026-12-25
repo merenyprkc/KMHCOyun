@@ -276,7 +276,7 @@ function renderSpectatorsPool() {
         selected = [...new Set([...selected, ...spectators])];
     }
 
-    pool.innerHTML = state.players.filter(p => !playingIds.includes(p.id)).map(p => {
+    pool.innerHTML = playersByMatchCount().filter(p => !playingIds.includes(p.id)).map(p => {
         const isSel = selected.includes(p.id);
         return `<button class="option-btn ${isSel ? 'selected' : ''}" style="padding:6px 12px;font-size:12px;flex:none;" data-id="${p.id}" onclick="this.classList.toggle('selected'); toggleSpectatorDOM('${p.id}')">
             ${p.name}
@@ -299,7 +299,7 @@ function renderPlayerPool() {
     const pool = document.getElementById('playerPool');
     if (!pool) return;
     const { team1, team2, spectators } = state.matchForm;
-    pool.innerHTML = state.players.map(p => {
+    pool.innerHTML = playersByMatchCount().map(p => {
         const inT1 = team1.includes(p.id);
         const inT2 = team2.includes(p.id);
         const inSpecs = (spectators || []).includes(p.id);
@@ -368,7 +368,7 @@ function selectWinnerTeam(team) {
 function renderIndivPlayers() {
     const el = document.getElementById('indivPlayerBtns');
     if (!el) return;
-    el.innerHTML = state.players.map(p => {
+    el.innerHTML = playersByMatchCount().map(p => {
         const sel = state.matchForm.indivPlayers.includes(p.id);
         return `<button class="indiv-player-btn ${sel ? 'selected' : ''}" onclick="toggleIndivPlayer('${p.id}')">
             ${avatarHtml(p, 24)} ${p.name}
@@ -626,7 +626,7 @@ async function submitMatch() {
         navigate('history');
     } catch (e) {
         console.error(e);
-        showToast('Hata: Maç kaydedilemedi', 'error');
+        showToast(e.code === 'permission-denied' ? 'Bu hesabın kayıt yetkisi yok (Firestore kuralları)' : 'Hata: Maç kaydedilemedi', 'error');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Maçı Kaydet';
     }
