@@ -4,33 +4,51 @@
 const RULES_BUILTIN = {
     duz: `
             <div class="rules-intro">
-                <strong>Düz Okey</strong>, Türk Okeyi'nin klasik formu. Amaç, elindeki tüm taşları geçerli seriler ve gruplar halinde açmak.
+                <strong>Düz Okey</strong>, Türk Okeyi'nin klasik hali. Masaya el açılmaz; taşlarını ıstakanda dizer, elin tamamı hazır olunca bitirirsin.
             </div>
             <div class="rules-section">
                 <div class="rules-section-title"><i class="fas fa-chess-board"></i> Taşlar & Kurulum</div>
                 <ul class="rules-list">
-                    <li><span class="rule-num">1</span>Oyun 106 taşla oynanır: sarı, mavi, kırmızı ve siyah renklerde 1'den 13'e kadar numaralı taşların 2 takımı + 2 adet sahte okey (joker).</li>
-                    <li><span class="rule-num">2</span>4 kişi oynanır. Başlangıçta her oyuncuya 14'er taş dağıtılır (açan oyuncuya 15 taş verilir veya masadan ilk çeker).</li>
-                    <li><span class="rule-num">3</span>Bir taş kapalı olarak gösterge konumuна yerleştirilir. Göstergenin bir üst numarası okey (joker) olur. Gösterge 13 ise okey 1 olur.</li>
-                    <li><span class="rule-num">4</span>Okey taşıher renk ve sayıyı temsil edebilir.</li>
+                    <li><span class="rule-num">1</span>Oyun 106 taşla oynanır: sarı, mavi, kırmızı ve siyah renklerde 1'den 13'e kadar ikişer takım taş ve 2 sahte okey.</li>
+                    <li><span class="rule-num">2</span>4 kişi oynanır. Bir oyuncu 15, diğerleri 14 taş alır. 15 taşlı oyuncu taş çekmeden bir taş atarak başlar, sıra sağa doğru döner.</li>
+                    <li><span class="rule-num">3</span>Gösterge açık olarak belirlenir; sahte okey gösterge olamaz. Göstergenin aynı renkten bir üstü okeydir (gösterge 13 ise okey 1).</li>
+                    <li><span class="rule-num">4</span>Okey, istenen her taşın yerine geçer.</li>
+                    <li><span class="rule-num">5</span>Sahte okeyler joker değildir; o elde okey olan taşın kendi renk ve sayısı yerine kullanılır.</li>
                 </ul>
             </div>
             <div class="rules-section">
-                <div class="rules-section-title"><i class="fas fa-layer-group"></i> Seri & Grup Kuralları</div>
+                <div class="rules-section-title"><i class="fas fa-layer-group"></i> Per Kuralları</div>
                 <ul class="rules-list">
-                    <li><span class="rule-num">1</span><strong>Seri:</strong> Aynı renkten ardışık en az 3 taş. (örn: Kırmızı 5-6-7)</li>
-                    <li><span class="rule-num">2</span><strong>Grup (El):</strong> Farklı renklerde aynı numaradan 3 veya 4 taş. (örn: Sarı 8, Mavi 8, Kırmızı 8)</li>
-                    <li><span class="rule-num">3</span>Bir seri veya grupta birden fazla okey kullanılamaz.</li>
-                    <li><span class="rule-num">4</span>Taş sayısı en az 3 olmalıdır.</li>
+                    <li><span class="rule-num">1</span><strong>Seri:</strong> Aynı renkten ardışık en az 3 taş (örn: Kırmızı 5-6-7). 12-13-1 olur, 13-1-2 olmaz.</li>
+                    <li><span class="rule-num">2</span><strong>Grup:</strong> Farklı renklerde aynı sayıdan 3 veya 4 taş (örn: Sarı 8, Mavi 8, Kırmızı 8).</li>
+                    <li><span class="rule-num">3</span>Bir taş yalnızca bir perde kullanılır.</li>
                 </ul>
             </div>
             <div class="rules-section">
                 <div class="rules-section-title"><i class="fas fa-play"></i> Oyun Akışı</div>
                 <ul class="rules-list">
-                    <li><span class="rule-num">1</span>Sıradaki oyuncu havuzdan bir taş çeker ya da önceki oyuncunun attığı taşı alır.</li>
-                    <li><span class="rule-num">2</span>İlk açılış için masaya en az 51 puan değerinde taş konulmalıdır.</li>
-                    <li><span class="rule-num">3</span>Tüm taşlarını açan oyuncu kazanır. Son taşını masaya atarak kapatan kazanır.</li>
-                    <li><span class="rule-num">4</span><strong>Çifte (Çift Okey):</strong> El açık değilken okeyle kapanırsa — bu "çifte" sayılır ve özel puan değeri taşır.</li>
+                    <li><span class="rule-num">1</span>Sırası gelen oyuncu ortadan bir taş çeker ya da solundaki oyuncunun son attığı taşı alır, ardından bir taş atar.</li>
+                    <li><span class="rule-num">2</span>Oyun sırasında masaya per açılmaz ve açılış için puan barajı aranmaz.</li>
+                    <li><span class="rule-num">3</span>Ortadaki taşlar biter ve sıradaki oyuncu atılan taşı almazsa el berabere sayılır, kimseden puan düşmez.</li>
+                </ul>
+            </div>
+            <div class="rules-section">
+                <div class="rules-section-title"><i class="fas fa-flag-checkered"></i> Bitiş</div>
+                <ul class="rules-list">
+                    <li><span class="rule-num">1</span>14 taşını perlere tamamlayan oyuncu, 15. taşı ortaya kapalı koyup elini gösterir ve eli kazanır.</li>
+                    <li><span class="rule-num">2</span><strong>Çift bitiş:</strong> Perler yerine 7 çift yaparak da bitirilir. Çift, aynı renk ve sayıdan iki taştır; okey eksik eşin yerine geçebilir.</li>
+                    <li><span class="rule-num">3</span><strong>Okey atarak bitiş:</strong> Bitirirken ortaya kapatılan taş okey ise puan iki kat düşer.</li>
+                </ul>
+            </div>
+            <div class="rules-section">
+                <div class="rules-section-title"><i class="fas fa-calculator"></i> Puanlama</div>
+                <ul class="rules-list">
+                    <li><span class="rule-num">1</span>Herkes 20 puanla başlar. Eşli oyunda puan takım olarak tutulur.</li>
+                    <li><span class="rule-num">2</span>Normal bitişte rakiplerden 2 puan düşer.</li>
+                    <li><span class="rule-num">3</span>Okey atarak ya da çiftten bitişte 4 puan düşer.</li>
+                    <li><span class="rule-num">4</span>Çiftten bitip okey atılırsa 8 puan düşer.</li>
+                    <li><span class="rule-num">5</span><strong>Gösterge:</strong> Göstergenin eşi elinde olan oyuncu, ilk hamlesinden önce gösterirse rakiplerden 1 puan düşer.</li>
+                    <li><span class="rule-num">6</span>Bir oyuncunun ya da takımın puanı sıfıra indiğinde oyun biter; puanı en yüksek olan kazanır.</li>
                 </ul>
             </div>
         `,
