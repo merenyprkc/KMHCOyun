@@ -75,19 +75,19 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --paper:        #1B1916;
-    --card:         #262320;
-    --row:          #322E29;
-    --track:        #1B1916;
+    --paper:        #1D1A17;
+    --card:         #2D2925;
+    --row:          #3A352F;
+    --track:        #24201C;
 
     --text:         #F4EEE2;
-    --muted:        #A9A193;
-    --line:         #EDE6D6;
-    --shadow-c:     #0A0908;
+    --muted:        #B5AD9D;
+    --line:         #000000;
+    --shadow-c:     #000000;
     --ink:          #F4EEE2;
-    --on-ink:       #1B1916;
-    --dots:         rgba(244, 238, 226, 0.07);
-    --overlay:      rgba(10, 9, 8, 0.7);
+    --on-ink:       #22201C;
+    --dots:         rgba(244, 238, 226, 0.08);
+    --overlay:      rgba(8, 7, 6, 0.7);
 
     --gold:         #F2B94F;
     --red:          #F2785C;
@@ -1545,3 +1545,36 @@ button, a, .game-card, .player-card, .history-card, .lb-row, .recent-match-item 
     .nav-label[data-short] { font-size: 0; }
     .nav-label[data-short]::after { content: attr(data-short); font-size: 10px; }
 }
+
+/* --- 26. KOYU TEMA: lamba ışığı (koyu kartlar, renkli taşlar, krem buton) --- */
+:root[data-theme="dark"] .summary-row,
+:root[data-theme="dark"] .summary-strip,
+:root[data-theme="dark"] .modal-header,
+:root[data-theme="dark"] .modal-footer,
+:root[data-theme="dark"] .rules-section-title,
+:root[data-theme="dark"] .score-penalty-row,
+:root[data-theme="dark"] .team-box-header { border-color: color-mix(in srgb, var(--text) 24%, transparent); }
+:root[data-theme="dark"] .game-card.add,
+:root[data-theme="dark"] .player-slot:not(.filled),
+:root[data-theme="dark"] .pool-player-btn:not(.in-team1):not(.in-team2),
+:root[data-theme="dark"] .indiv-player-btn:not(.selected),
+:root[data-theme="dark"] .empty-icon { border-color: color-mix(in srgb, var(--text) 42%, transparent); }
+:root[data-theme="dark"] .divider { background: var(--text); }
+:root[data-theme="dark"] .color-swatch.selected { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--text); }
+:root[data-theme="dark"] .hero-art .sun { background: #F2B94F; }
+:root[data-theme="dark"] .site-footer { background: #12100E; border-top-color: var(--line); }
+:root[data-theme="dark"] .btn-primary { box-shadow: 4px 4px 0 var(--coral); }
+:root[data-theme="dark"] .setup-notice code { border-color: var(--muted); }
+:root[data-theme="dark"] .rules-intro [style] { color: var(--ink-fixed) !important; }
+
+/* --- 27. Ana sayfa taşları (iki temada aynı): renkli yüz, kendi renginin koyusu yan yüz --- */
+.tile.t1 { background: var(--coral); color: var(--ink-fixed); }
+.tile.t2 { background: var(--sky); color: var(--ink-fixed); }
+.tile.t3 { background: var(--lilac); color: var(--ink-fixed); }
+.tile.t4 { background: var(--mint); color: var(--ink-fixed); }
+.tile.t1 { box-shadow: 6px 7px 0 color-mix(in srgb, var(--coral) 52%, #000); }
+.tile.t2 { box-shadow: 6px 7px 0 color-mix(in srgb, var(--sky) 52%, #000); }
+.tile.t3 { box-shadow: 6px 7px 0 color-mix(in srgb, var(--lilac) 52%, #000); }
+.tile.t4 { box-shadow: 6px 7px 0 color-mix(in srgb, var(--mint) 52%, #000); }
+.tile.black { background: var(--pink); color: var(--ink-fixed); box-shadow: 6px 7px 0 color-mix(in srgb, var(--pink) 52%, #000); }
+.die { box-shadow: 6px 7px 0 color-mix(in srgb, var(--coral) 52%, #000); }

@@ -3,7 +3,7 @@
 // ─── TEMA (açık / koyu) ───────────────────────────────────────
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1B1916' : '#F4EEE2');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1D1A17' : '#F4EEE2');
     try { localStorage.setItem('theme', theme); } catch (e) { }
 }
 
