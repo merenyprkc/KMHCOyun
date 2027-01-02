@@ -21,12 +21,16 @@ function initDB() {
 
         // Oturum durumunu dinle (Sayfa yenilense bile admin kalmanı sağlar)
         auth.onAuthStateChanged((user) => {
-            if (user) {
-                state.adminAuthenticated = true;
-            } else {
+            if (!user) {
                 state.adminAuthenticated = false;
+                scheduleRender();
+                return;
             }
-            scheduleRender();
+            adminMi(user.uid).catch(() => false).then((admin) => {
+                if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+                state.adminAuthenticated = admin;
+                scheduleRender();
+            });
         });
 
         // Offline cache (tek sekme destekli)
@@ -43,6 +47,11 @@ function initDB() {
         updateConnectionStatus(false);
         return false;
     }
+}
+
+// Yalnızca admins/<uid> belgesi olan hesap admindir (asıl koruma firestore.rules içinde)
+function adminMi(uid) {
+    return db.collection('admins').doc(uid).get().then(s => s.exists);
 }
 
 // ─── Realtime Abonelikler ─────────────────────────────────────

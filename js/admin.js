@@ -102,7 +102,15 @@ function attemptFirebaseLogin() {
 
     // Senin yapına (v8) uygun Firebase Auth Çağrısı
     firebase.auth().signInWithEmailAndPassword(email, password)
-        .then((userCredential) => {
+        .then((userCredential) => adminMi(userCredential.user.uid).catch(() => false))
+        .then((admin) => {
+            if (!admin) {
+                firebase.auth().signOut();
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-unlock"></i> Giriş Yap';
+                showToast('Bu hesap admin değil.', 'error');
+                return;
+            }
             state.adminAuthenticated = true;
             renderPage();
             showToast('Admin paneline hoş geldiniz Padişahım 👋', 'success');
